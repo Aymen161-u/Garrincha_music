@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Garrincha Music - Lucia Edition</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Garrincha Music">
+  <meta name="theme-color" content="#140824">
+
+  <style>
+    :root {
+      --neon-pink: #ff2a85;
+      --neon-cyan: #00f0ff;
+      --neon-orange: #ff8c00;
+      --glass-bg: rgba(18, 8, 34, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #2a0e4a 0%, #0d0418 100%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #bg-video {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      min-width: 100%;
+      min-height: 100%;
+      width: auto;
+      height: auto;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+      z-index: -2;
+      filter: brightness(0.75);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20,8,36,0.35) 0%, rgba(13,4,24,0.85) 100%);
+      z-index: -1;
+    }
+
+    .app-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px 16px 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(45deg, var(--neon-pink), var(--neon-orange), var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(255, 42, 133, 0.4);
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 15px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"], input[type="password"] {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #fff;
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--neon-pink), var(--neon-orange));
+      border: none;
+      border-radius: 12px;
+      padding: 0 18px;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.96);
+    }
+
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(0,0,0,0.5);
+    }
+
+    .player-wrapper iframe, #yt-player {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ctrl-btn.play-main {
+      width: 58px;
+      height: 58px;
+      background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan));
+      font-size: 1.4rem;
+      border: none;
+      box-shadow: 0 0 15px rgba(255, 42, 133, 0.5);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      color: var(--neon-cyan);
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .track-item:hover, .track-item.active {
+      background: rgba(255, 42, 133, 0.25);
+      border: 1px solid var(--neon-pink);
+    }
+
+    .track-item img {
+      width: 56px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .track-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .track-title {
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-channel {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #video-upload {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <video id="bg-video" autoplay loop muted playsinline>
+    <source src="lucia.mp4" type="video/mp4">
+  </video>
+  <div class="overlay"></div>
+
+  <div class="app-container">
+    <header>
+      <div class="logo">GARRINCHA MUSIC</div>
+      <div class="header-btns">
+        <label for="video-upload" class="icon-btn">🎬 فيديو الخلفية</label>
+        <input type="file" id="video-upload" accept="video/*">
+        <button class="icon-btn" onclick="toggleModal(true)">⚙️</button>
+      </div>
+    </header>
+
+    <div class="glass-card">
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="ابحث عن أغنية أو الصق رابط يوتيوب...">
+        <button class="primary-btn" onclick="handleSearchOrLink()">تشغيل</button>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="player-wrapper">
+        <div id="yt-player"></div>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn" onclick="playNext()">⏭</button>
+        <button class="ctrl-btn play-main" id="play-pause-btn" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" onclick="playPrev()">⏮</button>
+      </div>
+    </div>
+
+    <div class="glass-card" id="search-results-card" style="display: none;">
+      <div class="section-title">نتائج البحث</div>
+      <div class="track-list" id="search-results"></div>
+    </div>
+
+    <div class="glass-card">
+      <div class="section-title">قائمة التشغيل (Playlist)</div>
+      <div class="track-list" id="playlist"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="settings-modal">
+    <div class="glass-card modal-content">
+      <div class="section-title">إعدادات محرك بحث يوتيوب</div>
+      <p style="font-size: 0.8rem; color: #ccc; line-height: 1.5;">
+        للبحث بالاسم مباشرة، ضع مفتاح YouTube Data API v3 الخاص بك. (بدون المفتاح يمكنك تشغيل أي أغنية بلصق رابطها من يوتيوب مباشرة).
+      </p>
+      <input type="password" id="api-key-input" placeholder="ألصق YouTube API Key هنا...">
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="icon-btn" onclick="toggleModal(false)">إغلاق</button>
+        <button class="primary-btn" style="padding: 10px 20px;" onclick="saveApiKey()">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    let player;
+    let isPlaying = false;
+    let currentIndex = 0;
+
+    let playlist = JSON.parse(localStorage.getItem('vice_playlist')) || [
+      { id: '4xDzrJKXOOY', title: 'Synthwave Radio - GTA Vibes', channel: 'Lofi Girl Synthwave' },
+      { id: 'MVPTGNGiI-4', title: 'Outrun / Retro 80s Mix', channel: 'Synthwave' }
+    ];
+
+    document.getElementById('api-key-input').value = localStorage.getItem('yt_api_key') || '';
+
+    document.getElementById('video-upload').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const videoURL = URL.createObjectURL(file);
+        const bgVideo = document.getElementById('bg-video');
+        bgVideo.src = videoURL;
+        bgVideo.load();
+        bgVideo.play().catch(() => {});
+      }
+    });
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('yt-player', {
+        videoId: playlist[0].id,
+        playerVars: {
+          'playsinline': 1,
+          'rel': 0,
+          'modestbranding': 1
+        },
+        events: {
+          'onStateChange': onPlayerStateChange
+        }
+      });
+      renderPlaylist();
+    }
+
+    function onPlayerStateChange(event) {
+      const btn = document.getElementById('play-pause-btn');
+      if (event.data === YT.PlayerState.PLAYING) {
+        isPlaying = true;
+        btn.textContent = '⏸';
+      } else {
+        isPlaying = false;
+        btn.textContent = '▶';
+      }
+      if (event.data === YT.PlayerState.ENDED) {
+        playNext();
+      }
+    }
+
+    function togglePlay() {
+      if (!player) return;
+      if (isPlaying) player.pauseVideo();
+      else player.playVideo();
+    }
+
+    function playTrack(index) {
+      currentIndex = index;
+      player.loadVideoById(playlist[index].id);
+      renderPlaylist();
+    }
+
+    function playNext() {
+      if (playlist.length === 0) return;
+      currentIndex = (currentIndex + 1) % playlist.length;
+      playTrack(currentIndex);
+    }
+
+    function playPrev() {
+      if (playlist.length === 0) return;
+      currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+      playTrack(currentIndex);
+    }
+
+    function extractYouTubeId(url) {
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+      const match = url.match(regExp);
+      return match ? match[1] : null;
+    }
+
+    async function handleSearchOrLink() {
+      const query = document.getElementById('search-input').value.trim();
+      if (!query) return;
+
+      const videoId = extractYouTubeId(query);
+      if (videoId) {
+        const newTrack = { id: videoId, title: 'أغنية يوتيوب (' + videoId + ')', channel: 'رابط مباشر' };
+        playlist.unshift(newTrack);
+        savePlaylist();
+        playTrack(0);
+        document.getElementById('search-input').value = '';
+        return;
+      }
+
+      const apiKey = localStorage.getItem('yt_api_key');
+      if (!apiKey) {
+        alert('للبحث بالاسم، يرجى إدخال YouTube API Key من زر الإعدادات ⚙️، أو الصق رابط الأغنية مباشرة.');
+        toggleModal(true);
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=8&q=${encodeURIComponent(query)}&key=${apiKey}`);
+        const data = await res.json();
+        if (data.error) {
+          alert('خطأ في مفتاح API: ' + data.error.message);
+          return;
+        }
+        renderSearchResults(data.items);
+      } catch (err) {
+        alert('حدث خطأ أثناء الاتصال بالبحث.');
+      }
+    }
+
+    function renderSearchResults(items) {
+      const card = document.getElementById('search-results-card');
+      const container = document.getElementById('search-results');
+      container.innerHTML = '';
+      card.style.display = 'block';
+
+      items.forEach(item => {
+        const id = item.id.videoId;
+        const title = item.snippet.title;
+        const channel = item.snippet.channelTitle;
+        const thumb = item.snippet.thumbnails.default.url;
+
+        const div = document.createElement('div');
+        div.className = 'track-item';
+        div.innerHTML = `
+          <img src="${thumb}" alt="">
+          <div class="track-info">
+            <div class="track-title">${title}</div>
+            <div class="track-channel">${channel}</div>
+          </div>
+          <span>➕</span>
+        `;
+        div.onclick = () => {
+          playlist.unshift({ id, title, channel });
+          savePlaylist();
+          playTrack(0);
+          card.style.display = 'none';
+        };
+        container.appendChild(div);
+      });
+    }
+
+    function renderPlaylist() {
+      const container = document.getElementById('playlist');
+      container.innerHTML = '';
+      playlist.forEach((track, index) => {
+        const div = document.createElement('div');
+        div.className = 'track-item' + (index === currentIndex ? ' active' : '');
+        div.innerHTML = `
+          <img src="https://img.youtube.com/vi/${track.id}/mqdefault.jpg" alt="">
+          <div class="track-info">
+            <div class="track-title">${track.title}</div>
+            <div class="track-channel">${track.channel}</div>
+          </div>
+        `;
+        div.onclick = () => playTrack(index);
+        container.appendChild(div);
+      });
+    }
+
+    function savePlaylist() {
+      localStorage.setItem('vice_playlist', JSON.stringify(playlist.slice(0, 30)));
+    }
+
+    function toggleModal(show) {
+      document.getElementById('settings-modal').classList.toggle('open', show);
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('api-key-input').value.trim();
+      localStorage.setItem('yt_api_key', key);
+      toggleModal(false);
+    }
+  </script>
+</body>
+</html>
