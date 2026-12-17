@@ -1,8 +1,0 @@
-{
-  "name": "Garrincha Music",
-  "short_name": "Garrincha",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#0d0418",
-  "theme_color": "#140824"
-}
